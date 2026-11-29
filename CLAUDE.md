@@ -38,6 +38,33 @@ Static counters shown on the homepage (e.g. ACA/Function usage counters) are als
 - Reuse existing tags: before choosing `tags` for a new article, list the tags in use (`GET /articles`, unique `tags`) and pick from them. Only add a new tag when no existing one fits and it will plausibly be used again. Canonical choices after the 2026-10-14 and 2026-10-15 vocabulary cleanups (do not reintroduce the left-hand variants): `certification` (not microsoft-certified, certification-journey, cloud-certification, ...), `ai` (not artificial-intelligence, generative-ai, ai-agents, agentic-*, multi-agent*, agent-framework, coding-agent), `ai-assisted-development` (not ai-coding), `local-llm` (not local-ai), `cloud-engineering` (not cloud-computing, cloud-skills), `cloud-architecture` (not cloud-architect), `azure-container-apps` (not aca, container-apps), `cloudflare-workers` (not workers), `azure-ai` (not microsoft-ai), `intel-arc`, `google-family-link`, `cost-optimization`, `debugging`, `career`, `qwen`, `claude` (not claude-code), `azure-foundry` (not azure-ai-foundry, foundry-local), `sql` (not d1). Removed on 2026-10-15, do not reintroduce: developer-life, ipex-llm, ux, workers-ai, nomic-embed-text. Exam tags stay as codes (`az-104`, `az-204`, ...). `blue-green-deployment`, `canary-deployment`, `deployment-strategies` and `aider` are deliberately separate.
 - `PUT` is a full-record update: always send back the existing `coverImageUrl`, `seoDescription` and `seoKeywords`, or the update clears them.
 
+## Subagent model routing
+
+This section is a standing request to use subagents as described. Pick the model per task with the Agent tool's `model` parameter.
+
+### Code review: Opus
+- After a non-trivial code change (more than a trivial edit, or anything touching shared infrastructure, workflows, auth, data or deploys), and before committing or opening a PR, launch a review subagent with `model: opus`.
+- The subagent starts with no context. In its prompt, give it: the goal of the change, the branch or diff to review (or the files changed), any decisions it cannot see (and why they were made), and what to focus on (correctness bugs, regressions, security, broken conventions in this file).
+- Make it read-only: it reports findings ranked by severity, each with file, line and a concrete failure scenario. It does not edit files.
+- When the report comes back, fix the real problems, and tell the user which findings you skipped and why. Do not apply a finding you cannot reproduce or reason through yourself.
+- Skip the Opus review for typos, comments, docs-only changes and formatting.
+
+### Simple tasks: Haiku
+Use a subagent with `model: haiku` for low-risk, well-scoped work where the answer is easy to check:
+- searching the codebase or logs (grep sweeps, "where is X defined or used")
+- reading files and summarizing them
+- listing, counting or collecting facts (tags in use, existing slugs, config values)
+- running a checklist or a read-only verification
+- simple reformatting or mechanical transformations of text or JSON
+
+Haiku reports findings only. Keep the following on the main model: edits, design decisions, anything with secrets or credentials, publishing, and any task with many rules to follow at once. If a Haiku result looks thin or odd, check it yourself before relying on it.
+
+### General
+- Do not spawn a subagent for something you can do in one or two tool calls yourself.
+- Give each subagent a self-contained prompt and ask for a short report, not raw output.
+- Run independent subagents in parallel.
+- Keep the main thread on its current model; do not switch models mid-session.
+
 ## about.md
 
 - `/about.md` is served from the homepage's `https://www.koorevaar.com/llms-full.txt` (website repo), with the Cosmos `about` article as fallback. The Cosmos article is also what the assistant's KnowledgeBase embeddings (`about-paragraph-{n}`, `about-summary`) are built from.
