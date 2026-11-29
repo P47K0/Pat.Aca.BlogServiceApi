@@ -43,8 +43,8 @@ Static counters shown on the homepage (e.g. ACA/Function usage counters) are als
 This section is a standing request to use subagents as described. Pick the model per task with the Agent tool's `model` parameter.
 
 ### Code review: Opus
-- After a non-trivial code change (more than a trivial edit, or anything touching shared infrastructure, workflows, auth, data or deploys), and before committing or opening a PR, launch a review subagent with `model: opus`.
-- The subagent starts with no context. In its prompt, give it: the goal of the change, the branch or diff to review (or the files changed), any decisions it cannot see (and why they were made), and what to focus on (correctness bugs, regressions, security, broken conventions in this file).
+- After a non-trivial code change (more than a trivial edit, or anything touching shared infrastructure, workflows, auth, data or deploys), and before committing or opening a PR, launch the `code-reviewer` agent (`.claude/agents/code-reviewer.md`, pinned to Opus and read-only).
+- The agent starts with no context. In its prompt, give it: the goal of the change, the branch or diff to review (or the files changed), any decisions it cannot see (and why they were made), and what to focus on (correctness bugs, regressions, security, broken conventions in this file).
 - Make it read-only: it reports findings ranked by severity, each with file, line and a concrete failure scenario. It does not edit files.
 - When the report comes back, fix the real problems, and tell the user which findings you skipped and why. Do not apply a finding you cannot reproduce or reason through yourself.
 - Skip the Opus review for typos, comments, docs-only changes and formatting.
