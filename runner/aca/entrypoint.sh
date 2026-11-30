@@ -10,7 +10,7 @@
 #   GITHUB_REPO     repository name (scope repo only)
 #   RUNNER_LABELS   comma-separated, e.g. self-hosted,Linux
 #   GITHUB_API_URL  optional, default https://api.github.com
-#   RUNNER_IDLE_TIMEOUT_SECONDS  optional, default 300 (the Bicep sets 90); 0 = wait for a job until the replica timeout
+#   RUNNER_IDLE_TIMEOUT_SECONDS  optional, default 300 (the Bicep sets 30); 0 = wait for a job until the replica timeout
 set -euo pipefail
 
 : "${GITHUB_PAT:?GITHUB_PAT is not set}"
@@ -46,7 +46,8 @@ echo "Starting ephemeral runner $name for $scope_path with labels $RUNNER_LABELS
 # that job first. A runner without a job would then wait, and be billed, until the replica timeout.
 # GitHub hands a queued job to an idle runner within seconds, so a runner that has not started one
 # after RUNNER_IDLE_TIMEOUT_SECONDS is surplus: stop it and end the execution successfully. The wait is
-# long enough that a job queued a little later in the same workflow (behind a `needs:`) still finds it.
+# short on purpose (idle time is billed): a job queued later in the same workflow (behind a `needs:`)
+# usually finds no idle runner and waits for a fresh ACA start instead.
 idle=${RUNNER_IDLE_TIMEOUT_SECONDS:-300}
 log=$(mktemp)
 
